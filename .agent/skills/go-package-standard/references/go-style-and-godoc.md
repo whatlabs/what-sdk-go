@@ -65,9 +65,7 @@ package mypkg
   - Cap pooled buffer capacity (e.g., `const maxPooledBufCap = 64 * 1024`) so oversized requests do not pin large heap buffers forever.
 - **Buffer rollback on error**: Functions like `AppendMarshal(dst, v)` must capture `origLen := len(dst)` and return `dst[:origLen]` on failure.
 - **Input mutation safety**: `Unmarshal([]byte, v)` must not leave decoded strings aliasing a mutable caller `[]byte`.
-- **Zero-copy `unsafe` helpers**:
-  - Restrict `unsafe.Slice(unsafe.StringData(s), len(s))` / `unsafe.String(unsafe.SliceData(b), len(b))` to small, unexported helpers with clear safety invariants.
-  - Always annotate with a justified `// #nosec G103 -- <why safe>` comment so standalone `gosec` passes.
+- **No `// #nosec` / avoid `unsafe`**: Never suppress `gosec` with `// #nosec`. Prefer safe Go or native zero-copy backend APIs (e.g., `sonic.ValidString`, `MarshalToString`) and safe numeric types (e.g., storing `uint64` bits in a `uint64` field rather than casting to `int64`).
 - **Eliminate dead defensive branches**: Prefer O(1) lookup tables or single-exit defaults (`var kind string; if ... { kind = ... }; return kind`) over unreachable `switch`/`default` fallbacks.
 - **Complexity limit**: Keep every function's cyclomatic complexity `<= 15` (`gocyclo`).
 
@@ -106,4 +104,4 @@ package <pkg>
 ### Symbol Comment Rules
 - Every exported identifier must have a doc comment beginning with its exact name (`// Marshal returns ...`).
 - Keep symbol comments to 1–2 crisp sentences focusing on contract, behavior on error, and ownership/safety guarantees.
-- Use `// #nosec` / `//nolint:<linter> // reason` sparingly and never leave stale directives (`nolintlint`).
+- Never use `// #nosec`. Use `//nolint:<linter> // reason` sparingly and never leave stale directives (`nolintlint`).

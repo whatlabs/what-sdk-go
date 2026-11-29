@@ -93,6 +93,11 @@ fi
 echo "OK"
 
 echo "==> [6/9] Security & spelling ($PKG)"
+if grep -rn --include='*.go' --exclude-dir=mocks '#nosec' "$PKG" >/dev/null 2>&1; then
+	echo "FAIL: #nosec directives are forbidden in $PKG" >&2
+	grep -rn --include='*.go' --exclude-dir=mocks '#nosec' "$PKG" >&2
+	exit 1
+fi
 if command -v gosec >/dev/null 2>&1; then
 	gosec -quiet -exclude-generated -exclude-dir=docs -exclude-dir=mocks "./$PKG/..."
 fi

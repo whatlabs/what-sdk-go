@@ -24,9 +24,17 @@ const (
 	sonicStdEncoderOpts = encoder.CompatibleWithStd
 )
 
-var sonicDecoderPool = sync.Pool{
-	New: func() any { return decoder.NewDecoder("") },
-}
+var (
+	sonicStdAPI = sonic.Config{
+		EscapeHTML:       true,
+		SortMapKeys:      true,
+		CompactMarshaler: true,
+	}.Froze()
+
+	sonicDecoderPool = sync.Pool{
+		New: func() any { return decoder.NewDecoder("") },
+	}
+)
 
 func marshal(v any) ([]byte, error) {
 	b, err := encoder.Encode(v, sonicStdEncoderOpts)
@@ -37,11 +45,11 @@ func marshal(v any) ([]byte, error) {
 }
 
 func marshalString(v any) (string, error) {
-	b, err := marshal(v)
+	s, err := sonicStdAPI.MarshalToString(v)
 	if err != nil {
-		return "", err
+		return "", wrapSonicMarshalErr(v, err)
 	}
-	return bytesToString(b), nil
+	return s, nil
 }
 
 func marshalIndent(v any, prefix, indentStr string) ([]byte, error) {
@@ -82,6 +90,10 @@ func unmarshalString(data string, v any) error {
 func valid(data []byte) bool {
 	ok, _ := encoder.Valid(data)
 	return ok
+}
+
+func validString(data string) bool {
+	return sonic.ValidString(data)
 }
 
 func newEncoder(w io.Writer) Encoder {
@@ -216,7 +228,7 @@ func wrapSonicUnmarshalErr(err error) error {
 		}
 	}
 	if se, ok := errors.AsType[decoder.SyntaxError](err); ok {
-		return toStdSyntaxError(stringToBytes(se.Src), int64(se.Pos), se.Error())
+		return toStdSyntaxError([]byte(se.Src), int64(se.Pos), se.Error())
 	}
 	return err
 }

@@ -42,7 +42,7 @@ Do not duplicate skill procedures here; treat the skills, [`jsonx/`](./jsonx), a
 - Never remove upstream copyright attribution in [`LICENSE`](./LICENSE).
 - Never add third-party dependencies to [`go.mod`](./go.mod) without clear justification.
 - Never add unused exported symbols, dead code, `init()` side effects, or unreleased future Go version build tags.
-- Never suppress linters (`// #nosec`, `//nolint`) without an inline justification, and never weaken linter or coverage gates.
+- Never use `// #nosec` suppressions — fix the underlying security or `unsafe` issue cleanly instead; never add `//nolint` without an inline justification, and never weaken linter or coverage gates.
 - Never commit or push unless explicitly requested, and never leave temporary `code_report/` files behind.
 
 ---
