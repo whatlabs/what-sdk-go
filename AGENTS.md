@@ -16,13 +16,14 @@ Module: `github.com/whatlabs/what-sdk-go` | Go version: see [`go.mod`](./go.mod)
 
 ---
 
-## Skills (Read Before Package Work)
+## Skills (Read Before Package or Git Work)
 
-Before creating, refactoring, testing, benchmarking, or documenting any package, load the workspace skill:
+Load the relevant workspace skill before starting work:
 
-- [`.agent/skills/go-package-standard/SKILL.md`](./.agent/skills/go-package-standard/SKILL.md) — step-by-step workflow plus focused references for Go 1.27+ style, GoDoc, testing/benchmarks, `docs/README.md`, and `docs/example/main.go`.
+- [`.agent/skills/go-package-standard/SKILL.md`](./.agent/skills/go-package-standard/SKILL.md) — creating, refactoring, testing, benchmarking, or documenting any Go package (uses [`jsonx/`](./jsonx) as golden reference).
+- [`.agent/skills/git-workflow-standard/SKILL.md`](./.agent/skills/git-workflow-standard/SKILL.md) — branch naming, Conventional Commit messages (review before commit), and Pull Request creation.
 
-Do not duplicate skill procedures here; treat the skill, [`jsonx/`](./jsonx), and [`.golangci.yml`](./.golangci.yml) as the single sources of truth.
+Do not duplicate skill procedures here; treat the skills, [`jsonx/`](./jsonx), and [`.golangci.yml`](./.golangci.yml) as the single sources of truth.
 
 ---
 
