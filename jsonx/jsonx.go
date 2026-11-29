@@ -8,7 +8,6 @@ import (
 	"io"
 	"reflect"
 	"sync"
-	"unsafe"
 )
 
 // Standard encoding/json type and error aliases for drop-in compatibility.
@@ -89,7 +88,7 @@ func Valid(data []byte) bool {
 
 // ValidString reports whether data is a valid JSON encoding without allocating.
 func ValidString(data string) bool {
-	return valid(stringToBytes(data))
+	return validString(data)
 }
 
 // Compact appends to dst the JSON-encoded src with insignificant whitespace removed.
@@ -103,7 +102,7 @@ func CompactString(data any) (string, error) {
 		buf := bufPool.Get().(*bytes.Buffer)
 		buf.Reset()
 		buf.Grow(len(str))
-		err := compact(buf, stringToBytes(str))
+		err := compact(buf, []byte(str))
 		var res string
 		if err == nil {
 			res = buf.String()
@@ -149,16 +148,6 @@ const maxPooledBufCap = 64 * 1024
 
 var bufPool = sync.Pool{
 	New: func() any { return new(bytes.Buffer) },
-}
-
-func stringToBytes(s string) []byte {
-	// #nosec G103 -- zero-copy read-only view over immutable string for internal read-only consumers
-	return unsafe.Slice(unsafe.StringData(s), len(s))
-}
-
-func bytesToString(b []byte) string {
-	// #nosec G103 -- zero-copy conversion of freshly allocated, unshared encoder output buffer
-	return unsafe.String(unsafe.SliceData(b), len(b))
 }
 
 type fallbackSyntaxError struct {

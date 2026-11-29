@@ -29,7 +29,7 @@ func marshalString(v any) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return bytesToString(b), nil
+	return string(b), nil
 }
 
 func marshalIndent(v any, prefix, indentStr string) ([]byte, error) {
@@ -56,11 +56,15 @@ func unmarshal(data []byte, v any) error {
 }
 
 func unmarshalString(data string, v any) error {
-	return unmarshal(stringToBytes(data), v)
+	return unmarshal([]byte(data), v)
 }
 
 func valid(data []byte) bool {
 	return goccyjson.Valid(data)
+}
+
+func validString(data string) bool {
+	return goccyjson.Valid([]byte(data))
 }
 
 func newEncoder(w io.Writer) Encoder {
