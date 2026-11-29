@@ -18,6 +18,8 @@
 | Package | Description | Highlights |
 | :--- | :--- | :--- |
 | **[jsonx](./jsonx)** | `encoding/json`-compatible codec | Compile-time Sonic (`amd64`/`arm64`) & `goccy/go-json` fallback, 100% stdlib output/error/`Token` parity, 0-alloc `UnmarshalString`, `AppendMarshal`, 100% coverage |
+| **[logger](./logger)** | Structured logging (`sync` + `async`) | ~2.5M logs/sec, 2 allocs/op, JSON & Console encoders, `log:"mask"` / `log:"omit"` sensitive field protection |
+| **[utils](./utils)** | Logger support utilities | `os.Root` traversal-safe file opening (`OpenFileSecurely`), module-relative caller paths (`GetShortPath`, `FindModuleRoot`) |
 
 > Each package includes dedicated documentation in `<package>/docs/README.md` and runnable examples in `<package>/docs/example/`.
 
@@ -29,6 +31,7 @@
 
 ```bash
 go get github.com/whatlabs/what-sdk-go/jsonx
+go get github.com/whatlabs/what-sdk-go/logger
 ```
 
 ### 2. Use in your application
@@ -41,6 +44,7 @@ import (
 	"log"
 
 	"github.com/whatlabs/what-sdk-go/jsonx"
+	"github.com/whatlabs/what-sdk-go/logger"
 )
 
 type User struct {
@@ -49,17 +53,16 @@ type User struct {
 }
 
 func main() {
+	undo := logger.InitProductionLogger()
+	defer undo()
+
 	data, err := jsonx.Marshal(User{ID: 42, Name: "Alice"})
 	if err != nil {
 		log.Fatal(err)
 	}
 
-	var decoded User
-	if err := jsonx.Unmarshal(data, &decoded); err != nil {
-		log.Fatal(err)
-	}
-
-	fmt.Printf("engine=%s user=%+v\n", jsonx.Engine(), decoded)
+	logger.Infow("User serialized", "engine", jsonx.Engine(), "payload", string(data))
+	fmt.Printf("engine=%s json=%s\n", jsonx.Engine(), data)
 }
 ```
 
@@ -67,6 +70,7 @@ func main() {
 
 ```bash
 go run ./jsonx/docs/example
+go run ./logger/docs/example
 ```
 
 ---
@@ -82,8 +86,13 @@ what-sdk-go/
 ├── AGENTS.md                # AI agent rules & hard boundaries
 ├── CONTRIBUTING.md          # Package layout, test, benchmark & docs standard
 ├── Makefile                 # Unified build, test, lint, and security targets
-└── jsonx/                   # Architecture-aware high-performance JSON codec
-    └── docs/                #   Package guide (README.md) & runnable example
+├── jsonx/                   # Architecture-aware high-performance JSON codec
+│   └── docs/                #   Package guide (README.md) & runnable example
+├── logger/                  # High-performance structured logging package
+│   ├── docs/                #   Package guide (README.md) & runnable example
+│   └── mocks/               #   Generated GoMock implementations
+└── utils/                   # Secure file I/O and path utilities supporting logger
+    └── docs/                #   Package guide (README.md)
 ```
 
 ---

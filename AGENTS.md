@@ -9,6 +9,8 @@ Module: `github.com/whatlabs/what-sdk-go` | Go version: see [`go.mod`](./go.mod)
 | Path | Role & Notes |
 | :--- | :--- |
 | [`jsonx/`](./jsonx) | High-performance `encoding/json`-compatible codec (`sonic` on `amd64`/`arm64`, `goccy/go-json` elsewhere). **Reference package for all standards.** |
+| [`logger/`](./logger) | Structured sync/async logger with sensitive-field masking; depends on `jsonx` (`AppendMarshal`) and `utils`. |
+| [`utils/`](./utils) | Minimal helper utilities supporting `logger` (`OpenFileSecurely`, `GetShortPath`, `FindModuleRoot`). |
 | [`.agent/`](./.agent) | Workspace agent skills and automated package verification scripts. |
 | [`Makefile`](./Makefile) | Standardized dev, lint, modernize, test, coverage, and CI workflows. |
 | [`.golangci.yml`](./.golangci.yml) | Authoritative linter, formatter (`gofmt -s`, `goimports`), complexity (`gocyclo <= 15`), and modernization rules. |
@@ -36,7 +38,7 @@ Do not duplicate skill procedures here; treat the skills, [`jsonx/`](./jsonx), a
 - Verify changes before reporting completion.
 
 ### Never
-- Never hand-edit generated files (`// Code generated ... DO NOT EDIT.`, e.g., `mocks/*`) — regenerate via `go generate` / `make generate`.
+- Never hand-edit generated files (`// Code generated ... DO NOT EDIT.`, e.g., `logger/mocks/*`) — regenerate via `go generate` / `make generate`.
 - Never remove upstream copyright attribution in [`LICENSE`](./LICENSE).
 - Never add third-party dependencies to [`go.mod`](./go.mod) without clear justification.
 - Never add unused exported symbols, dead code, `init()` side effects, or unreleased future Go version build tags.
