@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Lint, Test & Security
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Verify dependencies
+        run: |
+          go mod tidy
+          git diff --exit-code go.mod go.sum
+          go mod verify
+
+      - name: Run golangci-lint
+        uses: golangci/golangci-lint-action@v7
+        with:
+          version: latest
+
+      - name: Check Go modernizations (go fix + gopls)
+        run: |
+          go fix -diff ./...
+          go install golang.org/x/tools/gopls@latest
+          issues=$(find . -name '*.go' -not -path '*/mocks/*' | sort | xargs gopls check -severity=hint | sed 's/ \[[^]]*\]$//' | sort -u)
+          if [ -n "$issues" ]; then
+            echo "$issues"
+            exit 1
+          fi
+
+      - name: Run unit tests with race detector & coverage
+        run: |
+          mkdir -p code_report
+          PKGS=$(go list ./... | grep -vE '/(example|examples|mocks|docs)$' | grep -vE '/docs/')
+          CGO_ENABLED=1 go test -race -count=2 -covermode=atomic -coverprofile=code_report/coverage.out $PKGS
+          go tool cover -func=code_report/coverage.out | tail -n 1
+
+      - name: Run security & vulnerability checks
+        run: |
+          go install github.com/securego/gosec/v2/cmd/gosec@latest
+          go install golang.org/x/vuln/cmd/govulncheck@latest
+          gosec -exclude-generated -exclude-dir=docs -exclude-dir=mocks ./...
+          govulncheck ./...

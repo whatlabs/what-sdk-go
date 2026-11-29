@@ -1,0 +1,117 @@
+version: "2"
+
+run:
+  timeout: 5m
+  tests: true
+
+linters:
+  default: standard
+  enable:
+    - bodyclose
+    - copyloopvar
+    - errorlint
+    - gocritic
+    - gocyclo
+    - gosec
+    - misspell
+    - modernize
+    - nolintlint
+    - revive
+    - unconvert
+    - unparam
+    - usetesting
+    - whitespace
+
+  settings:
+    gocyclo:
+      min-complexity: 15
+
+    misspell:
+      locale: US
+
+    gocritic:
+      enabled-tags:
+        - diagnostic
+        - style
+        - performance
+      disabled-checks:
+        - hugeParam
+        - unnamedResult
+
+    revive:
+      rules:
+        - name: blank-imports
+        - name: context-as-argument
+        - name: context-keys-type
+        - name: dot-imports
+        - name: empty-block
+        - name: error-naming
+        - name: error-return
+        - name: error-strings
+        - name: errorf
+        - name: exported
+        - name: increment-decrement
+        - name: indent-error-flow
+        - name: range
+        - name: receiver-naming
+        - name: redefines-builtin-id
+        - name: superfluous-else
+        - name: time-naming
+        - name: unexported-return
+        - name: unreachable-code
+        - name: var-declaration
+        - name: var-naming
+          arguments:
+            - []
+            - []
+            - - skip-package-name-checks: true
+
+  exclusions:
+    generated: lax
+    presets:
+      - comments
+      - common-false-positives
+      - legacy
+      - std-error-handling
+    rules:
+      - path: _test\.go
+        linters:
+          - errcheck
+          - gocritic
+          - gocyclo
+          - gosec
+          - unparam
+      - path: (^|/)docs/
+        linters:
+          - errcheck
+          - gosec
+          - revive
+      - path: (^|/)mocks/
+        linters:
+          - bodyclose
+          - copyloopvar
+          - errcheck
+          - errorlint
+          - gocritic
+          - gocyclo
+          - gosec
+          - govet
+          - ineffassign
+          - misspell
+          - modernize
+          - revive
+          - staticcheck
+          - unconvert
+          - unparam
+          - unused
+          - usetesting
+          - whitespace
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/whatlabs/what-sdk-go

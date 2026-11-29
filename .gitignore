@@ -1,0 +1,19 @@
+# Reports & build artifacts
+code_report/
+log/
+*.out
+*.test
+*.prof
+coverage.html
+
+# IDE & editor directories
+.idea/
+.vscode/
+.cursor/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
