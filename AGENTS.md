@@ -9,6 +9,7 @@ Module: `github.com/whatlabs/what-sdk-go` | Go version: see [`go.mod`](./go.mod)
 | Path | Role & Notes |
 | :--- | :--- |
 | [`jsonx/`](./jsonx) | High-performance `encoding/json`-compatible codec (`sonic` on `amd64`/`arm64`, `goccy/go-json` elsewhere). **Reference package for all standards.** |
+| [`mask/`](./mask) | Zero-dependency PII masking, AES-GCM redaction, and recursive struct/map sanitization (`Struct[T]`, `Sanitize`). 100% stdlib, 100% coverage. |
 | [`logger/`](./logger) | Structured sync/async logger with sensitive-field masking; depends on `jsonx` (`AppendMarshal`) and `utils`. |
 | [`utils/`](./utils) | Minimal helper utilities supporting `logger` (`OpenFileSecurely`, `GetShortPath`, `FindModuleRoot`). |
 | [`.agent/`](./.agent) | Workspace agent skills and automated package verification scripts. |
