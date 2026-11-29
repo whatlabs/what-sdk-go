@@ -18,6 +18,7 @@
 | Package | Description | Highlights |
 | :--- | :--- | :--- |
 | **[jsonx](./jsonx)** | `encoding/json`-compatible codec | Compile-time Sonic (`amd64`/`arm64`) & `goccy/go-json` fallback, 100% stdlib output/error/`Token` parity, 0-alloc `UnmarshalString`, `AppendMarshal`, 100% coverage |
+| **[mask](./mask)** | Zero-dependency PII masking & redaction | 100% stdlib, international-standard `Phone`/`Email`/`Address`/`DOB`/`Card` (PCI-DSS)/`IBAN` (ISO 13616)/`SSN`/`ID`/`Name`/`IP`/`MAC` (IEEE 802)/`URL`/`Token`/`Keep`/`Hash`/`HMAC`, global & per-instance custom/param rules, map `WithKeyRules`, `Redactor`, `Struct[T]` & `Sanitize`, AES-GCM `Encrypt`/`Decrypt`, 100% coverage |
 | **[logger](./logger)** | Structured logging (`sync` + `async`) | ~2.5M logs/sec, 2 allocs/op, JSON & Console encoders, `log:"mask"` / `log:"omit"` sensitive field protection |
 | **[utils](./utils)** | Logger support utilities | `os.Root` traversal-safe file opening (`OpenFileSecurely`), module-relative caller paths (`GetShortPath`, `FindModuleRoot`) |
 
@@ -31,6 +32,7 @@
 
 ```bash
 go get github.com/whatlabs/what-sdk-go/jsonx
+go get github.com/whatlabs/what-sdk-go/mask
 go get github.com/whatlabs/what-sdk-go/logger
 ```
 
@@ -70,6 +72,7 @@ func main() {
 
 ```bash
 go run ./jsonx/docs/example
+go run ./mask/docs/example
 go run ./logger/docs/example
 ```
 
@@ -87,6 +90,8 @@ what-sdk-go/
 ├── CONTRIBUTING.md          # Package layout, test, benchmark & docs standard
 ├── Makefile                 # Unified build, test, lint, and security targets
 ├── jsonx/                   # Architecture-aware high-performance JSON codec
+│   └── docs/                #   Package guide (README.md) & runnable example
+├── mask/                    # Zero-dependency PII masking & struct redaction
 │   └── docs/                #   Package guide (README.md) & runnable example
 ├── logger/                  # High-performance structured logging package
 │   ├── docs/                #   Package guide (README.md) & runnable example
