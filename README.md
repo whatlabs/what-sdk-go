@@ -83,7 +83,7 @@ go run ./logger/docs/example
 ```text
 what-sdk-go/
 ├── .agents/                 # Workspace agent rules, lifecycle hooks, 14 skills & audit scripts
-├── .github/workflows/ci.yml # CI pipeline (lint, race tests, coverage, security)
+├── .github/                 # Dependabot config & GitHub Actions (CI, auto-merge)
 ├── .golangci.yml            # golangci-lint v2 configuration
 ├── .editorconfig            # Consistent formatting across editors
 ├── AGENTS.md                # AI agent rules & hard boundaries

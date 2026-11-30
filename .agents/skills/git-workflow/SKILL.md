@@ -53,6 +53,7 @@ Standards for branch names, Conventional Commits, and Pull Requests across `what
 - Inspect `git log master..HEAD` and `git diff --stat master...HEAD` before drafting the PR.
 - Keep PR descriptions structured with `## Summary`, `## Verification` (exact commands & measured results), and `## Breaking Changes` (only when applicable).
 - Never push or create a PR without explicit user intent.
+- **Opt-in auto-merge**: Add `--label auto-merge` (or `gh pr edit <n> --add-label auto-merge`) **only when explicitly requested by the user**; `.github/workflows/auto-merge.yml` enables native GitHub squash-merge + branch deletion once `Lint, Test & Security` passes.
 
 ```bash
 gh auth status
@@ -62,6 +63,8 @@ gh pr create --base master --head <branch> \
   --body-file - <<'EOF'
 ...
 EOF
+# Optional (only when user explicitly requests auto-merge):
+# gh pr edit <pr-number> --add-label auto-merge
 ```
 
 ---
