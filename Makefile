@@ -44,10 +44,10 @@ help: ## Show available Makefile targets
 fix: deps-tidy modernize lint-fix fmt ## Auto-fix dependencies, modernizations, lint issues, formatting, and imports
 
 .PHONY: check
-check: fmt-check deps-check build lint modernize-check test security ## Run fast read-only pre-commit checks
+check: fmt-check deps-check build lint modernize-check test security agents-check ## Run fast read-only pre-commit checks
 
 .PHONY: ci
-ci: fmt-check deps-check build lint modernize-check test-race test-cover-check security ## Run full read-only CI pipeline
+ci: fmt-check deps-check build lint modernize-check test-race test-cover-check security agents-check ## Run full read-only CI pipeline
 
 .PHONY: pre-push
 pre-push: fix ci ## Auto-fix and run full CI verification before pushing
@@ -185,6 +185,11 @@ modernize-check: ## Verify code is modernized (go fix -diff + gopls hints incl. 
 		echo "$$issues"; \
 		exit 1; \
 	fi
+
+.PHONY: agents-check
+agents-check: ## Verify .agents/ rules, hooks, skills, links, and docs
+	@echo "==> Verifying .agents/ customizations and documentation..."
+	@python3 -B ./.agents/scripts/verify_agent.py
 
 ##@ Testing & Benchmarks
 

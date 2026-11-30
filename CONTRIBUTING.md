@@ -74,10 +74,11 @@ Every `<pkg>/docs/README.md` follows this section order:
 4. `## Quick Start`
 5. `## Architecture`
 6. `## Usage`
-7. `## Migration` *(when replacing stdlib or a popular library)*
-8. `## Benchmarks` (environment, comparison table, reproducible command, performance techniques)
-9. `## API Reference`
-10. `## Examples` (links to `example_test.go` and `docs/example/main.go`)
+7. `## Compatibility & Guarantees`
+8. `## Migration` *(when replacing stdlib or a popular library)*
+9. `## Benchmarks` (environment, comparison table, reproducible command, performance techniques)
+10. `## API Reference`
+11. `## Examples` (links to `example_test.go` and `docs/example/main.go`)
 
 Every `docs/example/main.go` must compile, pass `golangci-lint` (`gocyclo <= 15`), and run cleanly via `go run ./<pkg>/docs/example`.
 

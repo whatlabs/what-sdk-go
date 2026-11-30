@@ -5,6 +5,8 @@ log/
 *.test
 *.prof
 coverage.html
+__pycache__/
+*.pyc
 
 # IDE & editor directories
 .idea/
