@@ -82,7 +82,7 @@ go run ./logger/docs/example
 
 ```text
 what-sdk-go/
-├── .agent/                  # Workspace skills & package verification scripts
+├── .agents/                 # Workspace agent rules, lifecycle hooks, 14 skills & audit scripts
 ├── .github/workflows/ci.yml # CI pipeline (lint, race tests, coverage, security)
 ├── .golangci.yml            # golangci-lint v2 configuration
 ├── .editorconfig            # Consistent formatting across editors
@@ -138,6 +138,7 @@ make lint             # Run golangci-lint (configured via .golangci.yml)
 make lint-fix         # Run golangci-lint with auto-fix enabled
 make modernize        # Apply Go modernizers (go fix + gopls b.Loop() quickfix)
 make modernize-check  # Verify code is modernized (go fix -diff + gopls hints incl. b.Loop())
+make agents-check     # Verify .agents/ rules, hooks, skills, links, and docs
 
 # Testing & Benchmarks
 make test             # Run unit tests (supports TEST_FLAGS="-v -run ...")

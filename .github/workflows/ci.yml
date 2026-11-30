@@ -29,6 +29,15 @@ jobs:
           git diff --exit-code go.mod go.sum
           go mod verify
 
+      - name: Check formatting
+        run: |
+          unformatted=$(gofmt -s -l .)
+          if [ -n "$unformatted" ]; then
+            echo "Unformatted files:"
+            echo "$unformatted"
+            exit 1
+          fi
+
       - name: Run golangci-lint
         uses: golangci/golangci-lint-action@v7
         with:
@@ -44,12 +53,21 @@ jobs:
             exit 1
           fi
 
-      - name: Run unit tests with race detector & coverage
+      - name: Run unit tests with race detector & coverage (>= 80%)
         run: |
           mkdir -p code_report
           PKGS=$(go list ./... | grep -vE '/(example|examples|mocks|docs)$' | grep -vE '/docs/')
           CGO_ENABLED=1 go test -race -count=2 -covermode=atomic -coverprofile=code_report/coverage.out $PKGS
-          go tool cover -func=code_report/coverage.out | tail -n 1
+          go tool cover -func=code_report/coverage.out | LC_ALL=C awk '
+            /^total:/ {
+              found = 1
+              pct = $3; sub(/%/, "", pct)
+              printf "Total coverage: %.1f%% (minimum: 80%%)\n", pct
+              if (pct + 0 < 80) exit 1
+            }
+            END { if (!found) exit 1 }
+          '
+          CGO_ENABLED=0 GOARCH=386 go test -count=1 ./jsonx ./mask
 
       - name: Run security & vulnerability checks
         run: |
@@ -57,3 +75,6 @@ jobs:
           go install golang.org/x/vuln/cmd/govulncheck@latest
           gosec -exclude-generated -exclude-dir=docs -exclude-dir=mocks ./...
           govulncheck ./...
+
+      - name: Verify workspace agent customizations & docs
+        run: python3 -B ./.agents/scripts/verify_agent.py

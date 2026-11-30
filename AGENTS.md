@@ -12,19 +12,33 @@ Module: `github.com/whatlabs/what-sdk-go` | Go version: see [`go.mod`](./go.mod)
 | [`mask/`](./mask) | Zero-dependency PII masking, AES-GCM redaction, and recursive struct/map sanitization (`Struct[T]`, `Sanitize`). 100% stdlib, 100% coverage. |
 | [`logger/`](./logger) | Structured sync/async logger with sensitive-field masking; depends on `jsonx` (`AppendMarshal`) and `utils`. |
 | [`utils/`](./utils) | Minimal helper utilities supporting `logger` (`OpenFileSecurely`, `GetShortPath`, `FindModuleRoot`). |
-| [`.agent/`](./.agent) | Workspace agent skills and automated package verification scripts. |
+| [`.agents/`](./.agents) | Workspace agent customizations: scoped [`rules/`](./.agents/rules), lifecycle [`hooks.json`](./.agents/hooks.json), 14 [`skills/`](./.agents/skills/README.md), and [`verify_agent.py`](./.agents/scripts/verify_agent.py). |
 | [`Makefile`](./Makefile) | Standardized dev, lint, modernize, test, coverage, and CI workflows. |
 | [`.golangci.yml`](./.golangci.yml) | Authoritative linter, formatter (`gofmt -s`, `goimports`), complexity (`gocyclo <= 15`), and modernization rules. |
 | [`CONTRIBUTING.md`](./CONTRIBUTING.md) | Human-facing contributor guide and package checklist. |
 
 ---
 
-## Skills (Read Before Package or Git Work)
+## Skills (Read Before Package, Go, or Git Work)
 
-Load the relevant workspace skill before starting work:
+Load the relevant workspace skill before starting work (see [`.agents/skills/README.md`](./.agents/skills/README.md) for the unified skill standard and precedence rules):
 
-- [`.agent/skills/go-package-standard/SKILL.md`](./.agent/skills/go-package-standard/SKILL.md) — creating, refactoring, testing, benchmarking, or documenting any Go package (uses [`jsonx/`](./jsonx) as golden reference).
-- [`.agent/skills/git-workflow-standard/SKILL.md`](./.agent/skills/git-workflow-standard/SKILL.md) — branch naming, Conventional Commit messages (review before commit), and Pull Request creation.
+| Skill | When to Load |
+| :--- | :--- |
+| [`go-package`](./.agents/skills/go-package/SKILL.md) | Creating, refactoring, documenting, or verifying any package in `what-sdk-go` (uses [`jsonx/`](./jsonx) as golden reference). |
+| [`go-code-review`](./.agents/skills/go-code-review/SKILL.md) | Reviewing a PR or branch diff before merge (correctness, API compatibility, security, concurrency, perf, tests, P0/P1/P2 findings). |
+| [`git-workflow`](./.agents/skills/git-workflow/SKILL.md) | Creating/renaming branches, drafting Conventional Commits (review before commit), or opening Pull Requests via `gh`. |
+| [`go-naming`](./.agents/skills/go-naming/SKILL.md) | Naming packages, files, exported/unexported identifiers, interfaces, constructors, options, enums, errors, or tests. |
+| [`go-code-style`](./.agents/skills/go-code-style/SKILL.md) | Writing/reviewing Go code for clarity: guard clauses, line breaking, declarations, parameter design, and value vs pointer args. |
+| [`go-testing`](./.agents/skills/go-testing/SKILL.md) | Writing/reviewing black-box table-driven tests, `testing/synctest`, fuzzers, GoDoc examples, coverage gaps, or mocks. |
+| [`go-benchmark`](./.agents/skills/go-benchmark/SKILL.md) | Writing/running `for b.Loop()` benchmarks, `benchstat` comparisons, `pprof`/`trace` profiling, or compiler escape analysis. |
+| [`go-performance`](./.agents/skills/go-performance/SKILL.md) | Optimizing profiled bottlenecks: allocations, `sync.Pool`, CPU/inlining, I/O transport pooling, GC/PGO tuning, and caching. |
+| [`go-concurrency`](./.agents/skills/go-concurrency/SKILL.md) | Designing goroutine lifecycles, channels/`select`, `sync` primitives, atomics, `wg.Go`, `errgroup`, and bounded pipelines. |
+| [`go-context`](./.agents/skills/go-context/SKILL.md) | Propagating `context.Context`, deadlines, cancellation, typed value keys, `AfterFunc`, and `WithoutCancel`. |
+| [`go-error-handling`](./.agents/skills/go-error-handling/SKILL.md) | Designing sentinel/typed errors, `%w` wrapping, `errors.Is`/`errors.AsType`/`errors.Join`, panic boundaries, or boundary logging. |
+| [`go-security`](./.agents/skills/go-security/SKILL.md) | Auditing or writing security-sensitive code (crypto, secrets, file/network I/O, PII redaction, injection, STRIDE/DREAD, `gosec`). |
+| [`go-documentation`](./.agents/skills/go-documentation/SKILL.md) | Writing/reviewing GoDoc comments, `Example` tests, package/root READMEs, `CONTRIBUTING`, `CHANGELOG`, or `llms.txt`. |
+| [`go-troubleshooting`](./.agents/skills/go-troubleshooting/SKILL.md) | Debugging crashes, panics, races, deadlocks, goroutine leaks, flaky tests, `pprof`, `dlv`, `GODEBUG`, or build issues. |
 
 Do not duplicate skill procedures here; treat the skills, [`jsonx/`](./jsonx), and [`.golangci.yml`](./.golangci.yml) as the single sources of truth.
 
@@ -52,12 +66,13 @@ Do not duplicate skill procedures here; treat the skills, [`jsonx/`](./jsonx), a
 
 ```bash
 # With Makefile:
-make pre-push   # Auto-fix (deps, modernize, lint-fix, fmt) + full CI gate
-make ci         # Full read-only CI pipeline
-make check      # Fast read-only pre-commit checks
+make pre-push       # Auto-fix (deps, modernize, lint-fix, fmt) + full CI gate
+make ci             # Full read-only CI pipeline (includes agents-check)
+make check          # Fast read-only pre-commit checks
+make agents-check   # Verify .agents/ rules, hooks, skills, links, and docs
 
 # Without Makefile (per-package 9-step gate):
-./.agent/skills/go-package-standard/scripts/verify_package.sh <pkg>
+./.agents/skills/go-package/scripts/verify_package.sh <pkg>
 ```
 
 - **Locale safety**: Always prefix floating-point `awk` commands with `LC_ALL=C` (non-US locales use decimal commas).
