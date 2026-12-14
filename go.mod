@@ -3,7 +3,7 @@ module github.com/whatlabs/what-sdk-go
 go 1.27.4
 
 require (
-	github.com/bytedance/sonic v1.15.5
+	github.com/bytedance/sonic v1.16.0
 	github.com/goccy/go-json v0.12.0
 	go.uber.org/mock v0.6.0
 )
